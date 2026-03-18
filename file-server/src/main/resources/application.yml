@@ -1,0 +1,46 @@
+server:
+  port: 8080
+  # 允許較大的 Request，以免單次阻擋過早，這裡設大一點，由 controller 或 upload logic 自行控制 chunk size
+  tomcat:
+    max-http-form-post-size: 100MB
+    max-swallow-size: 100MB
+
+spring:
+  application:
+    name: file-server
+  
+  # 上傳檔案大小限制 (Spring 預設的 multipart 限制)
+  servlet:
+    multipart:
+      enabled: true
+      max-file-size: 10MB # 這個是指單個請求 (chunk) 的最大大小，我們設 10MB，這樣前端 5MB slice 可以順利上傳
+      max-request-size: 15MB # 單個請求總大小
+
+  # SQLite 連線設定
+  datasource:
+    driver-class-name: org.sqlite.JDBC
+    url: jdbc:sqlite:file_system.db
+    
+  jpa:
+    database-platform: org.hibernate.community.dialect.SQLiteDialect
+    hibernate:
+      ddl-auto: update
+    show-sql: true
+
+# 自訂檔案系統設定檔
+file:
+  admin:
+    username: admin
+    password: password123
+  storage:
+    base-path: ./uploads # 預設儲存位置
+  upload:
+    max-size: 1073741824 # 1GB 單檔最大限制 (bytes)
+    exclude-extensions: exe,sh,bat,cmd # 排除的副檔名
+
+# Swagger-UI 設定
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+  swagger-ui:
+    path: /swagger-ui.html
